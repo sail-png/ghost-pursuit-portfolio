@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ghost Pursuit · CS3081 AI Project</title>
+<meta name="claude:search" content="Portfolio website for Ghost Pursuit, a university AI project comparing Manhattan A* and breadth-first search for five ghost agents chasing a player on a 40 by 40 grid. Includes overview, key findings, an interactive results explorer, team profiles and links to the code and report. Scholarly navy and white design.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#fafaf7;--sf:#fff;--ink:#1b2333;--mu:#4f5a6e;--ln:#d5d9e2;--ac:#1f3a68;--so:#e8edf6;--b2:#b4541f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1420;--sf:#161d2c;--ink:#e8ebf2;--mu:#a3adc0;--ln:#28324a;--ac:#8fb0ea;--so:#1d2840;--b2:#e59a62;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1420;--sf:#161d2c;--ink:#e8ebf2;--mu:#a3adc0;--ln:#28324a;--ac:#8fb0ea;--so:#1d2840;--b2:#e59a62;color-scheme:dark}
+html{scroll-padding-top:70px;scroll-behavior:smooth}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,"Times New Roman",serif;line-height:1.25;margin:0}
+a{color:var(--ac)}a:focus-visible,button:focus-visible{outline:3px solid var(--ac);outline-offset:3px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ac);color:var(--bg);padding:8px 14px;border-radius:4px;z-index:20}.skip:focus{left:8px}
+nav{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--ln);z-index:5}
+nav div{max-width:980px;margin:auto;padding:12px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+nav strong{font-family:"Source Serif 4",Georgia,serif}nav a{margin-left:16px;text-decoration:none;color:var(--mu);font-size:.9rem;font-weight:500}nav a:hover{color:var(--ac)}
+main,footer{max-width:980px;margin:auto;padding-left:24px;padding-right:24px}
+.hero{padding:64px 0 48px;border-bottom:1px solid var(--ln)}
+.eb{text-transform:uppercase;letter-spacing:.14em;font-size:.78rem;color:var(--ac);font-weight:600}
+.hero h1{font-size:clamp(2.1rem,6vw,3.3rem);margin:10px 0 14px}.hero p{max-width:680px;color:var(--mu);font-size:1.08rem;margin:0 0 22px}
+.btns{display:flex;gap:12px;flex-wrap:wrap}.btn{display:inline-block;padding:10px 18px;border-radius:5px;border:1px solid var(--ac);text-decoration:none;font-weight:600;font-size:.92rem}.btn.p{background:var(--ac);color:var(--bg)}
+section{padding:52px 0;border-bottom:1px solid var(--ln)}section>h2{font-size:1.65rem}
+section>h2::after{content:"";display:block;width:44px;height:3px;background:var(--ac);margin-top:10px}
+.lead{color:var(--mu);margin:16px 0 24px;max-width:700px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:6px;padding:22px;display:flex;flex-direction:column;gap:9px}
+.card h3{font-size:1.08rem}.card p{margin:0;color:var(--mu);font-size:.95rem}
+.tags{display:flex;flex-wrap:wrap;gap:6px}.tags span{background:var(--so);color:var(--ac);font-size:.78rem;font-weight:600;padding:3px 10px;border-radius:999px}
+dl.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;margin:0}
+.f div{border-left:3px solid var(--ac);padding-left:14px}.f dt{font-size:.76rem;text-transform:uppercase;letter-spacing:.1em;color:var(--mu)}.f dd{margin:2px 0 0;font-weight:500}
+.stat{font-family:"Source Serif 4",Georgia,serif;font-size:2.1rem;font-weight:700;color:var(--ac);line-height:1.1}
+.seg{display:inline-flex;border:1px solid var(--ac);border-radius:6px;overflow:hidden;margin-bottom:20px}
+.seg button{background:transparent;color:var(--ac);border:0;padding:9px 20px;font:600 .92rem Inter,sans-serif;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ac);color:var(--bg)}
+.ex{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.row{display:grid;grid-template-columns:64px 1fr 76px;align-items:center;gap:10px;margin:7px 0;font-size:.88rem}
+.tr{background:var(--so);border-radius:3px;height:16px}.bar{height:16px;border-radius:3px;background:var(--ac);min-width:2px}.bar.b{background:var(--b2)}
+.sub{font-weight:600;font-size:.86rem;margin:14px 0 2px}.note{font-size:.82rem;color:var(--mu);margin:10px 0 0}
+.av{width:50px;height:50px;border-radius:50%;background:var(--so);color:var(--ac);display:grid;place-items:center;font:700 1.1rem "Source Serif 4",Georgia,serif}
+.role{font-size:.82rem;color:var(--ac);font-weight:600}
+pre{background:var(--sf);border:1px solid var(--ln);border-radius:6px;padding:14px 16px;overflow-x:auto;font-size:.85rem;margin:14px 0 0}
+footer{padding-top:26px;padding-bottom:34px;color:var(--mu);font-size:.86rem}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Main"><div><strong>Ghost Pursuit</strong><span><a href="#overview">Overview</a><a href="#findings">Findings</a><a href="#explorer">Explorer</a><a href="#team">Team</a><a href="#resources">Resources</a></span></div></nav>
+<main id="main">
+<header class="hero">
+  <div class="eb">CS3081 Artificial Intelligence · Effat University · Fall 2026</div>
+  <h1>Ghost Pursuit</h1>
+  <p>Comparing Manhattan-guided A* and breadth-first search for five ghost agents chasing a moving player on connected 40 × 40 grids, including scripted and evasive adversarial players.</p>
+  <div class="btns"><a class="btn p" href="https://github.com/layan-albalawi-cs/ghost-pursuit">GitHub repository</a><a class="btn" href="Ghost_Pursuit_Technical_Report.pdf">Technical report (PDF)</a></div>
+</header>
+
+<section id="overview">
+  <h2>Project Overview</h2>
+  <p class="lead">Core question: how can an agent act effectively when it must chase a target that moves and, in some settings, evades? Five goal-based ghosts replan their routes every time the player moves. We measure how much search work and time A* saves over BFS, and whether predictive targeting improves captures against scripted and evasive players.</p>
+  <dl class="f">
+    <div><dt>Domain</dt><dd>Multi-agent pursuit simulation</dd></div>
+    <div><dt>Adversarial challenge</dt><dd>Multi-agent conflict</dd></div>
+    <div><dt>Agent type</dt><dd>Goal-based (deliberative)</dd></div>
+    <div><dt>Environment</dt><dd>Fully observable, discrete, 40 × 40 grid, 10–30% walls</dd></div>
+  </dl>
+  <h3 style="margin:28px 0 12px;font-size:1.05rem">AI techniques</h3>
+  <div class="tags"><span>A* search (Manhattan heuristic)</span><span>Breadth-first search</span><span>Goal-based agents</span><span>Direct vs hybrid targeting</span><span>Heuristic evasion policy</span></div>
+</section>
+
+<section id="findings">
+  <h2>Key Findings</h2>
+  <p class="lead">Results come from four datasets: 1,500 paired static trials, 3,000 five-search latency batches, 180 baseline chases and 720 adversarial chases.</p>
+  <div class="grid">
+    <div class="card"><div class="stat">100%</div><h3>Same shortest paths</h3><p>A* matched BFS path length in all 1,500 paired static trials.</p></div>
+    <div class="card"><div class="stat">71–79%</div><h3>Fewer expanded states</h3><p>A* reduced mean unique expansions across the three obstacle densities.</p></div>
+    <div class="card"><div class="stat">1.86–2.67 ms</div><h3>A* p95 batch latency</h3><p>Versus 3.45–5.30 ms for BFS, for five sequential searches. Both are below the 100 ms logical tick.</p></div>
+    <div class="card"><div class="stat">≤ 1 / 30</div><h3>Capture difference</h3><p>A* and BFS captures differ by at most one per 30-run configuration, so faster search did not mean more captures.</p></div>
+  </div>
+  <p class="lead" style="margin-top:22px"><strong>Limitations:</strong> predictive (hybrid) targeting helped some scripted-player settings but not the evasive player. Results are descriptive for 30 episodes per configuration, on one simulator with five ghosts and no significance tests. Timings depend on the hardware used.</p>
+</section>
+
+<section id="explorer">
+  <h2>Results Explorer</h2>
+  <p class="lead">Choose an obstacle density to compare A* and BFS on search effort, latency and chase outcomes.</p>
+  <div class="seg" role="group" aria-label="Obstacle density"><button data-d="10" aria-pressed="true">10% walls</button><button data-d="20" aria-pressed="false">20% walls</button><button data-d="30" aria-pressed="false">30% walls</button></div>
+  <div class="ex" id="ex" aria-live="polite"></div>
+</section>
+
+<section id="team">
+  <h2>Team</h2>
+  <p class="lead">Roles as listed in the technical report. Individual contribution declarations are signed separately.</p>
+  <div class="grid">
+    <article class="card"><div class="av" aria-hidden="true">R</div><h3>Rimas Almalki</h3><span class="role">Research &amp; technical report</span><p>Research documentation and the technical report.</p></article>
+    <article class="card"><div class="av" aria-hidden="true">L</div><h3>Layan Albalawi</h3><span class="role">Core implementation</span><p>Core implementation, simulation, testing and repository integration.</p></article>
+    <article class="card"><div class="av" aria-hidden="true">M</div><h3>Mohamed Tabahi</h3><span class="role">Experiments &amp; analysis</span><p>Experimental design, validation, analysis and visualization.</p></article>
+    <article class="card"><div class="av" aria-hidden="true">S</div><h3>Sarah Bajeel</h3><span class="role">Presentation, poster &amp; portfolio</span><p>Presentation, research poster and this portfolio website.</p></article>
+  </div>
+</section>
+
+<section id="resources" style="border-bottom:0">
+  <h2>Resources</h2>
+  <div class="grid" style="margin-top:22px">
+    <div class="card"><h3>Code repository</h3><p>Python simulator, tests and experiment runner.</p><a href="https://github.com/layan-albalawi-cs/ghost-pursuit">View on GitHub</a></div>
+    <div class="card"><h3>Technical report</h3><p>Full report in ACL format.</p><a href="Ghost_Pursuit_Technical_Report.pdf">Download PDF</a></div>
+    <div class="card"><h3>Research poster</h3><p>A1/A0 poster with repository QR code.</p><a href="Ghost_Pursuit_Poster_A1.pdf">View poster</a></div>
+  </div>
+  <h3 style="margin-top:30px;font-size:1.05rem">Reproduce the experiments</h3>
+  <pre>pip install -r requirements.txt
+python run_demo.py
+python -u -m ghost_pursuit.run_all_unified</pre>
+</section>
+</main>
+<footer>CS3081 Artificial Intelligence · Computer Science Department, Effat University · Instructor: Dr. Naila Marir · Fall 2026</footer>
+<script>
+const D={"s":{"10":[162.4,706.4,77.0],"20":[133.7,637.4,79.0],"30":[157.4,546.7,71.2]},"l":{"10":{"astar":[1.24,2.67],"bfs":[3.11,5.3]},"20":{"astar":[1.11,2.24],"bfs":[2.75,4.51]},"30":{"astar":[0.94,1.86],"bfs":[2.12,3.45]}},"a":{"10":{"scripted-direct":[15,14],"scripted-hybrid":[17,17],"evasive-direct":[14,15],"evasive-hybrid":[14,15]},"20":{"scripted-direct":[12,13],"scripted-hybrid":[13,14],"evasive-direct":[21,22],"evasive-hybrid":[21,21]},"30":{"scripted-direct":[21,21],"scripted-hybrid":[21,21],"evasive-direct":[27,27],"evasive-hybrid":[27,27]}}};
+const ex=document.getElementById("ex");
+function row(l,v,m,c,t){return '<div class="row"><span>'+l+'</span><div class="tr"><div class="bar '+c+'" style="width:'+(100*v/m).toFixed(1)+'%"></div></div><span>'+t+'</span></div>'}
+function card(h,b,n){return '<div class="card"><h3>'+h+'</h3>'+b+(n?'<p class="note">'+n+'</p>':'')+'</div>'}
+function render(d){
+ const s=D.s[d],l=D.l[d],a=D.a[d];
+ let h=card("Search effort","<div class='sub'>Mean unique expanded states</div>"+row("A*",s[0],s[1],"",s[0])+row("BFS",s[1],s[1],"b",s[1]),"A* expands "+s[2]+"% fewer states with identical path lengths.");
+ h+=card("Batch latency (5 searches)","<div class='sub'>Mean, ms</div>"+row("A*",l.astar[0],l.bfs[0],"",l.astar[0])+row("BFS",l.bfs[0],l.bfs[0],"b",l.bfs[0])+"<div class='sub'>95th percentile, ms</div>"+row("A*",l.astar[1],l.bfs[1],"",l.astar[1])+row("BFS",l.bfs[1],l.bfs[1],"b",l.bfs[1]),"Recorded on the team’s hardware; timings vary by machine.");
+ let c="<div class='sub'>Captures out of 30 runs (A* / BFS)</div>";
+ [["scripted-direct","Scripted · direct"],["scripted-hybrid","Scripted · hybrid"],["evasive-direct","Evasive · direct"],["evasive-hybrid","Evasive · hybrid"]].forEach(k=>{const r=a[k[0]];
+  c+="<div class='sub' style='font-weight:500;margin-top:10px'>"+k[1]+"</div>"+row("A*",r[0],30,"",r[0])+row("BFS",r[1],30,"b",r[1])});
+ h+=card("Adversarial chases",c,"Remaining runs escape; no timeouts occurred.");
+ ex.innerHTML=h}
+document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));render(b.dataset.d)});
+render("10");
+</script>
+</body>
+</html>
